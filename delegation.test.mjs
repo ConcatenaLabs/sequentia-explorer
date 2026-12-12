@@ -9,7 +9,7 @@ import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs'
-import { spawn } from 'node:child_process'
+import { spawn, execFile } from 'node:child_process'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
@@ -119,18 +119,34 @@ test('a malformed key is a 400 in one sentence, and the node is never asked', as
     ['trailing slash', ALICE + '/'],
     ['two segments', ALICE + '/' + BOB],
     ['empty', ''],
+    ['a malformed escape', '%zz'],
+    ['a lone percent sign', '%'],
+    ['a NUL escape', '%00'],
+    ['a malformed escape after a key', ALICE + '%zz'],
+    ['a malformed escape before a key', '%zz' + ALICE],
+    ['a path of 16,000 characters', 'a'.repeat(16_000)],
   ]
+  // Express logs an error it answers itself (an escape it cannot decode, say) with a stack.
+  const logged = []
+  const consoleError = console.error
+  console.error = (...a) => { logged.push(a) }
   try {
     for (const [name, p] of bad) {
       const r = await get(server, '/delegation/' + p)
       assert.equal(r.status, 400, name)
       assert.equal(r.headers['cache-control'], 'no-cache', name)
+      assert.match(r.headers['content-type'], /^application\/json/, name + ': JSON, not an error page')
       assert.match(r.json.error, /^[A-Z][^.]*\.$/, name + ': one sentence')
       assert.equal(Object.keys(r.json).length, 1, name)
     }
     assert.equal((await get(server, '/delegation')).status, 400, 'the bare route')
+    // A request line past Node's 16 KiB header limit never reaches Express or the route:
+    // Node's parser refuses it (431) before any handler runs.
+    const huge = await get(server, '/delegation/' + 'a'.repeat(16 * 1024))
+    assert.equal(huge.status, 431)
     assert.deepEqual(node.calls, [], 'the node was never asked')
-  } finally { server.close() }
+    assert.deepEqual(logged, [], 'nothing was logged')
+  } finally { console.error = consoleError; server.close() }
 })
 
 test('through sequentia-cli: only "-datadir=<dir>" and a fixed method ever reach the node', async () => {
@@ -153,6 +169,8 @@ test('through sequentia-cli: only "-datadir=<dir>" and a fixed method ever reach
       ['/opt/cli', '-datadir=/data/node', 'getblockchaininfo'],
     ])
     assert.equal(opts.maxBuffer, MAX_BUFFER)
+    assert.equal(opts.timeout, 10000)
+    assert.equal(opts.killSignal, 'SIGKILL')
   } finally { server.close() }
 })
 
@@ -353,4 +371,166 @@ else { console.error('error code: -32601'); process.exit(1) }
   const dd = '-datadir=' + path.join(dir, 'node')
   assert.deepEqual(argv.filter(a => a[0] === dd), [[dd, 'getblockchaininfo'], [dd, 'getdelegationinfo'], [dd, 'getblockchaininfo']])
   assert.ok(existsSync(log))
+})
+
+test('the bracket compares block hashes: a new block at the same height is a moved tip', async () => {
+  const { node, server } = await routeWith({ map: { [ALICE]: POOL }, tips: [info(10, HASH_A), info(10, HASH_B), info(10, HASH_B), info(10, HASH_B)] })
+  try {
+    const r = await get(server, '/delegation/' + ALICE)
+    assert.equal(r.status, 200)
+    assert.deepEqual(r.json.tip, { height: 10, hash: HASH_B }, 'the first read, bracketed by two blocks, was not used')
+    assert.equal(node.calls.length, 6)
+  } finally { server.close() }
+})
+
+test('the cache: the same answer inside 5 s, a new map and tip at 5 s', async () => {
+  let t = 500
+  const now = () => t
+  const state = { height: 20, hash: HASH_A, map: { [ALICE]: POOL } }
+  const { node, server } = await routeWith(state, { now })
+  try {
+    let r = await get(server, '/delegation/' + ALICE)
+    assert.deepEqual([r.json.signer, r.json.tip.height], [POOL, 20])
+    Object.assign(state, { height: 21, hash: HASH_B, map: { [ALICE]: BOB } })
+    t += 4999
+    r = await get(server, '/delegation/' + ALICE)
+    assert.deepEqual([r.json.signer, r.json.tip.height, r.json.age_s, node.calls.length], [POOL, 20, 4, 3])
+    t += 1
+    r = await get(server, '/delegation/' + ALICE)
+    assert.deepEqual([r.json.signer, r.json.tip, r.json.age_s, node.calls.length], [BOB, { height: 21, hash: HASH_B }, 0, 6])
+  } finally { server.close() }
+})
+
+test('after a failure with nothing cached, the node is not asked again for 5 s', async () => {
+  let t = 0
+  const now = () => t
+  const state = { height: 3, hash: HASH_A, map: { [ALICE]: POOL }, fail: true }
+  const { node, server } = await routeWith(state, { now })
+  try {
+    assert.equal((await get(server, '/delegation/' + ALICE)).status, 502)
+    const asked = node.calls.length
+    state.fail = false
+    for (const at of [2000, 4999]) {
+      t = at
+      assert.equal((await get(server, '/delegation/' + ALICE)).status, 502, 'at ' + at + ' ms')
+      assert.equal(node.calls.length, asked, 'no call at ' + at + ' ms')
+    }
+    t = 5000
+    const r = await get(server, '/delegation/' + ALICE)
+    assert.deepEqual([r.status, r.json.signer], [200, POOL])
+  } finally { server.close() }
+})
+
+test('the refresh window and the stale window are each the one configured', async () => {
+  let t = 0
+  const state = { height: 1, hash: HASH_A, map: { [ALICE]: POOL } }
+  const node = stubNode(state)
+  const snapshot = delegationSource({ call: node.call, now: () => t, ttlMs: 1000, staleMs: 3000 })
+  await snapshot()
+  t = 999; await snapshot(); assert.equal(node.calls.length, 3, 'cached inside ttlMs')
+  t = 1000; await snapshot(); assert.equal(node.calls.length, 6, 'refreshed at ttlMs, not staleMs')
+  state.fail = true
+  t = 2500; assert.equal((await snapshot()).at, 1000, 'stale but younger than staleMs')
+  t = 3999; assert.equal((await snapshot()).at, 1000)
+  t = 4000; await assert.rejects(snapshot(), 'no answer at staleMs, not at ttlMs')
+})
+
+test('a client that ignores SIGTERM is killed at the timeout, and a new refresh follows the backoff', { timeout: 20000 }, async (t) => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'delegation-stuck-'))
+  const log = path.join(dir, 'pids.log')
+  const cli = path.join(dir, 'stuck-cli.js')
+  writeFileSync(cli, `#!${process.execPath}
+require('fs').appendFileSync(${JSON.stringify(log)}, process.pid + '\\n')
+process.on('SIGTERM', () => {})
+setInterval(() => {}, 1000)
+`, { mode: 0o755 })
+  const pids = () => existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').map(Number) : []
+  t.after(() => {
+    for (const pid of pids()) try { process.kill(pid, 'SIGKILL') } catch {}
+    rmSync(dir, { recursive: true, force: true })
+  })
+  let clock = 0
+  const snapshot = delegationSource({ call: cliCaller(execFile, cli, path.join(dir, 'node'), 300), now: () => clock })
+  const started = Date.now()
+  await assert.rejects(snapshot())
+  const took = Date.now() - started
+  assert.ok(took < 5000, 'the refresh ended at the timeout, after ' + took + ' ms')
+  assert.equal(pids().length, 1)
+  const alive = (pid) => { try { process.kill(pid, 0); return true } catch { return false } }
+  assert.equal(alive(pids()[0]), false, 'the stuck client is gone')
+  clock = 2000
+  await assert.rejects(snapshot())
+  assert.equal(pids().length, 1, 'no new call inside the backoff')
+  clock = 5000
+  await assert.rejects(snapshot())
+  assert.equal(pids().length, 2, 'the next refresh started')
+  assert.equal(alive(pids()[1]), false)
+})
+
+test('a map past the buffer is a 502, never part of the map; 472,597 entries fit', { timeout: 120000 }, async (t) => {
+  // sequentia-cli's format (UniValue write(2)): 2 spaces, "key": "value", a comma, a newline.
+  const sample = JSON.stringify({ [key(1)]: key(2, '03'), [key(3)]: key(4, '03') }, null, 2)
+  const perEntry = (sample.length - 3 + 1) / 2 // without "{\n" and "}", the last comma restored
+  assert.equal(perEntry, 142)
+  const size = (n) => n * 142 - 1 + 3 + 1 // the entries less the last comma, "{\n" and "}", a final newline
+  assert.ok(size(472_597) <= MAX_BUFFER && size(472_598) > MAX_BUFFER)
+
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'delegation-big-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const cli = path.join(dir, 'big-cli.js')
+  writeFileSync(cli, `#!${process.execPath}
+const n = Number(process.env.ENTRIES)
+if (process.argv[3] === 'getblockchaininfo') { console.log(JSON.stringify({ blocks: 9, bestblockhash: '${HASH_A}' }, null, 2)); return }
+const parts = ['{\\n']
+for (let i = 0; i < n; i++) parts.push('  "02' + i.toString(16).padStart(64, '0') + '": "03' + (i % 20).toString(16).padStart(64, '0') + '"' + (i < n - 1 ? ',' : '') + '\\n')
+parts.push('}\\n')
+process.stdout.write(parts.join(''))
+`, { mode: 0o755 })
+  const ask = async (entries) => {
+    const wrapped = (file, args, opts, cb) => execFile(file, args, { ...opts, env: { ...process.env, ENTRIES: String(entries) } }, cb)
+    const snapshot = delegationSource({ call: cliCaller(wrapped, cli, path.join(dir, 'node')) })
+    const res = { headers: {} }
+    res.set = (k, v) => { res.headers[k] = v; return res }
+    res.status = c => { res.code = c; return res }
+    res.json = b => { res.body = b; res.code = res.code || 200; return res }
+    await delegationRoute(snapshot)({ path: '/delegation/02' + (7).toString(16).padStart(64, '0') }, res)
+    return res
+  }
+  const over = await ask(472_598)
+  assert.deepEqual([over.code, over.body.signer], [502, undefined])
+  const fits = await ask(472_597)
+  assert.deepEqual([fits.code, fits.body.signer], [200, '03' + (7).toString(16).padStart(64, '0')])
+})
+
+test('the default clock is monotonic: a wall-clock step backward changes no age', async () => {
+  const realPerf = performance.now, realDate = Date.now
+  let mono = 1000, wall = 1_900_000_000_000
+  performance.now = () => mono
+  Date.now = () => wall
+  try {
+    const state = { height: 5, hash: HASH_A, map: { [ALICE]: POOL } }
+    const node = stubNode(state)
+    const snapshot = delegationSource({ call: node.call })
+    const handler = delegationRoute(snapshot)
+    const ask = async () => {
+      const res = { headers: {} }
+      res.set = (k, v) => { res.headers[k] = v; return res }
+      res.status = c => { res.code = c; return res }
+      res.json = b => { res.body = b; res.code = res.code || 200; return res }
+      await handler({ path: '/delegation/' + ALICE }, res)
+      return res
+    }
+    await ask()
+    wall -= 3_600_000 // the wall clock steps back an hour
+    mono += 5000
+    await ask()
+    assert.equal(node.calls.length, 6, 'refreshed after 5 s of monotonic time')
+    state.fail = true
+    wall -= 3_600_000
+    mono += 6000
+    const r = await ask()
+    assert.deepEqual([r.code, r.body.age_s], [200, 6])
+    mono += 54_000
+    assert.equal((await ask()).code, 502, 'past 60 s of monotonic time')
+  } finally { performance.now = realPerf; Date.now = realDate }
 })

@@ -235,7 +235,8 @@ curl -s https://sequentiatestnet.com/api/blocks/tip/height
 `GET /delegation/<controller>` says which signer a staking key's stake is lent
 to. `<controller>` is the staking key, a compressed public key in 66 lowercase
 hex characters (`02…` or `03…`); anything else is answered `400` with
-`{"error": "..."}`. The answer is always JSON:
+`{"error": "..."}`. Every answer the route gives is JSON (a request line past
+Node's 16 KiB header limit is refused by Node itself, `431`, before any route):
 
 ```json
 {"controller": "02…", "signer": "03…", "tip": {"height": 123456, "hash": "…"}, "age_s": 2}
@@ -244,10 +245,11 @@ hex characters (`02…` or `03…`); anything else is answered `400` with
 `signer` is the key producing blocks with that stake's weight, read from the
 unspent delegation records in the node's UTXO set (`getdelegationinfo`).
 `signer: null` means the node holds no unspent delegation record for the key:
-it signs for itself, or it does not stake at all. `tip` is the block the
-node's map was read at, and `age_s` how many seconds ago it was read: a wallet
-compares `tip` with its own view of the chain to see that an answer is stale.
-The map is read once for every caller and kept 5 seconds; while the node
+it signs for itself, or it does not stake at all. `tip` is the block the node
+named both just before and just after the map was read, and `age_s` how many
+seconds ago that was: a wallet compares `tip` with its own view of the chain
+to see that an answer is stale. One refresh serves every caller and is kept
+5 seconds; while the node
 cannot be read, the last good answer is served for up to 60 seconds (its
 `age_s` says how old), and after that the route answers `502` with
 `{"error": "..."}`. A `502` never means "no delegation".

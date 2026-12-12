@@ -408,9 +408,10 @@ app.get('/chainstatus', async (req, res) => {
 })
 
 // Which signer a staking key's stake is lent to (delegation.js): GET /delegation/<controller>
-// answers one entry of the anchor node's getdelegationinfo map, with the block it was read at.
-// The whole map is read (no argument, nothing from the request reaches the node), at most once
-// every 5 s whatever the request rate.
+// answers one entry of the anchor node's getdelegationinfo map, with the block the node named
+// before and after the map was read. The whole map is read (no argument, nothing from the
+// request reaches the node) in at most one refresh every 5 s whatever the request rate: three
+// calls, or six with two reads of the map when the tip moved during the first.
 const { cliCaller, delegationSource, mountDelegation } = require('./delegation')
 mountDelegation(app, delegationSource({ call: cliCaller(execFile, ANCHOR_CLI, ANCHOR_DATADIR) }))
 

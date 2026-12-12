@@ -72,7 +72,15 @@ https://sequentiatestnet.com behind a Caddy reverse proxy.
    the tip's height and age, and whether its Bitcoin anchor is checked and
    within `CHAIN_ANCHOR_MAX_BEHIND` blocks of the testnet4 tip, default 6; the
    tip is late after `CHAIN_BLOCK_LATE_SECONDS`, default 300, and stalled after
-   `CHAIN_BLOCK_STALLED_SECONDS`, default 900), and a `POST /api/tx` broadcast override that forwards
+   `CHAIN_BLOCK_STALLED_SECONDS`, default 900), the signer a staking key's stake is
+   lent to (`GET /delegation/<controller>`: one entry of the node's
+   `getdelegationinfo` map, read through `ANCHOR_CLI`/`ANCHOR_DATADIR` in at
+   most one refresh every 5 s for all callers, which is three calls, or six with
+   two reads of the map when the tip moved during the first; the last good
+   answer is kept up to 60 s while the node cannot be read. The map is read
+   whole into a 64 MiB buffer, which holds 472,597 delegations between
+   compressed keys as `sequentia-cli` prints them; past that the read fails and the route answers
+   `502`, never an answer from part of the map), and a `POST /api/tx` broadcast override that forwards
    raw transactions to the block producers (the committee mesh does not relay
    externally submitted transactions). These are configured by `PRODUCER_DATADIR(S)`,
    `BROADCAST_DATADIR`, `BACKSTOP_MAX_ATTEMPTS` (how often the backstop

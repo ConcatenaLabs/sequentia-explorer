@@ -206,7 +206,10 @@ serves the static build plus, on the same origin:
   above the height it anchors to), the testnet4 chains
   competing near the tip at `GET /testnet4/forks` (from `bitcoin-cli getchaintips`,
   `T4_CLI`/`T4_DATADIR`: while one exists Sequentia anchors nothing past the
-  fork), and a `POST /api/tx`
+  fork), the signer a staking key's stake is lent to at
+  `GET /delegation/<controller>` (from the node's `getdelegationinfo`, through
+  `ANCHOR_CLI`/`ANCHOR_DATADIR`, cached 5 s; see "Staking delegations" below),
+  and a `POST /api/tx`
   broadcast override that forwards raw transactions to a block producer). These
   default to the production box's node paths; override or ignore them for a
   local static+proxy setup.
@@ -227,6 +230,37 @@ and `GET /api/sequentia/anchorstatus`. Quick check:
 curl -s https://sequentiatestnet.com/api/blocks/tip/height
 ```
 
+### Staking delegations
+
+`GET /delegation/<controller>` says which signer a staking key's stake is lent
+to. `<controller>` is the staking key, a compressed public key in 66 lowercase
+hex characters (`02…` or `03…`); anything else is answered `400` with
+`{"error": "..."}`. Every answer the route gives is JSON (a request line past
+Node's 16 KiB header limit is refused by Node itself, `431`, before any route):
+
+```json
+{"controller": "02…", "signer": "03…", "tip": {"height": 123456, "hash": "…"}, "age_s": 2}
+```
+
+`signer` is the key producing blocks with that stake's weight, read from the
+unspent delegation records in the node's UTXO set (`getdelegationinfo`).
+`signer: null` means the node holds no unspent delegation record for the key:
+it signs for itself, or it does not stake at all. `tip` is the block the node
+named both just before and just after the map was read, and `age_s` how many
+seconds ago that was: a wallet compares `tip` with its own view of the chain
+to see that an answer is stale. One refresh serves every caller and is kept
+5 seconds; while the node
+cannot be read, the last good answer is served for up to 60 seconds (its
+`age_s` says how old), and after that the route answers `502` with
+`{"error": "..."}`. A `502` never means "no delegation".
+
+The answer is this explorer's word about its own node. A delegation record's
+script is built from the signer's key and the staker's key alone, so a wallet
+that has been told the signer can build that script itself and confirm the
+answer by finding an unspent output with it through the API's script-hash
+routes (`GET /api/scripthash/<hash>/utxo`, where `<hash>` is the SHA-256 of the
+script in hex, in its natural byte order, not reversed as Electrum servers take it).
+
 ## Repo layout
 
 - `esplora/` - the Esplora frontend fork. Sequentia-specific changes are
@@ -239,6 +273,9 @@ curl -s https://sequentiatestnet.com/api/blocks/tip/height
   linked once, and no hidden product named on the front page.
 - `feerates.js` - the fee-asset helpers behind `GET /feerates` and
   `GET /feeinfo`, with their own suite in `feerates.test.mjs`.
+- `delegation.js` - `GET /delegation/<controller>`: one entry of the node's
+  delegation map, read once for everyone and cached, with its own suite in
+  `delegation.test.mjs`.
 - `parent-forks.js` - the competing testnet4 chains behind `GET /testnet4/forks`,
   with their own suite in `parent-forks.test.mjs`.
 - `liquidity-page.test.mjs` - the `/liquidity` page: its route, its menu tile,
@@ -303,7 +340,7 @@ Open PRs against `main`. Frontend changes need `./build-public.sh` to succeed.
 The tests:
 
 ```sh
-node --test feerates.test.mjs parent-forks.test.mjs chainstatus.test.mjs contract-labels.test.mjs liquidity-page.test.mjs ark-index.test.mjs menus.test.mjs
+node --test feerates.test.mjs parent-forks.test.mjs chainstatus.test.mjs contract-labels.test.mjs liquidity-page.test.mjs ark-index.test.mjs menus.test.mjs prices-route.test.mjs delegation.test.mjs
 SEQUENTIA_BIN=... FAUCET_DRIP=... ELECTRS=... REGISTRY_DIR=... SEQC=... CHROME=... \
   node --test contract-labels.regtest.test.mjs
 SEQUENTIA_REPO=... CONTRACTS_DIR=... SEQC=... ELECTRS=... REGISTRY_DIR=... CHROME=... \

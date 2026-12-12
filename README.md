@@ -48,10 +48,13 @@ details, mempool), plus Sequentia-specific views:
 - **Finality of a block and of a transaction.** The block page and every
   transaction page say in words whether the block was certified by a quorum
   of the staking committee, which makes it final against competing Sequentia
-  blocks once its observation window has passed, on a node that watches
-  Bitcoin and provided a majority of the committee signs honestly (the node's
-  doc 07, section 4), and that it is still undone if Bitcoin drops the block it
-  is anchored to
+  blocks on a node that watches Bitcoin once it has stood on the active chain
+  for its observation window with no unresolved competing certificate (the
+  quorum is a strict majority, which honest members cannot give two blocks at
+  one height;
+  [section 12.4 of the committee design](https://github.com/ConcatenaLabs/Sequentia/blob/master/doc/sequentia/proposals/autonomous-committee.md)
+  states what members who deliberately sign twice would need), and that it is
+  still undone if Bitcoin drops the block it is anchored to
   (`esplora/client/src/views/finality.js`, from the indexer's `certification`
   and `bitcoin_anchor` status fields). A block below the committee's quorum
   reads "Not certified", with the signatures it had and needed.

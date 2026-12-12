@@ -27,10 +27,10 @@ node serve-public.js            # default :8080
 automated tests are:
 
 ```sh
-node --test feerates.test.mjs parent-forks.test.mjs chainstatus.test.mjs contract-labels.test.mjs liquidity-page.test.mjs ark-index.test.mjs menus.test.mjs prices-route.test.mjs
+node --test feerates.test.mjs parent-forks.test.mjs chainstatus.test.mjs contract-labels.test.mjs liquidity-page.test.mjs ark-index.test.mjs menus.test.mjs prices-route.test.mjs delegation.test.mjs
 ```
 
-`prices-route.test.mjs` covers `prices-route.js`, the cached `/prices` route (it reads
+`delegation.test.mjs` covers `delegation.js`, the `/delegation/<controller>` route, through a stand-in node that records every call (and once through `serve-public.js` itself with a stand-in `sequentia-cli`). `prices-route.test.mjs` covers `prices-route.js`, the cached `/prices` route (it reads
 `SEQ_PRICES_PATH` on `SEQ_PRICES` and forwards no other path). `feerates.test.mjs` covers `intersectAtMinimum` in `feerates.js`; `parent-forks.test.mjs` covers
 `competingBranches` in `parent-forks.js`; `chainstatus.test.mjs` covers the chain verdict in
 `chainstatus.js`; `menus.test.mjs` covers the two menu pages in `menus.js` (every path stays, the
@@ -102,7 +102,7 @@ the registry-index label (`lib/contracts.js`) as the fallback for an indexer wit
   [`sequentia-registry`](https://github.com/ConcatenaLabs/sequentia-registry);
   `/prices`, `/dex`, `/seqob*` and `/bridge` proxy to their own services.
 - The server never speaks JSON-RPC itself. Where it needs the node (broadcast override, fee
-  rates, anchor reads) it shells out to `sequentia-cli -datadir=...`
+  rates, anchor reads, the delegation map) it shells out to `sequentia-cli -datadir=...`
   and inherits the node's cookie auth. That is why no RPC credentials appear anywhere in this
   repo — keep it that way.
 

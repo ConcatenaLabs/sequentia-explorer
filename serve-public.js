@@ -407,6 +407,13 @@ app.get('/chainstatus', async (req, res) => {
   } catch { res.status(502).json({ error: 'chain status unavailable' }) }
 })
 
+// Which signer a staking key's stake is lent to (delegation.js): GET /delegation/<controller>
+// answers one entry of the anchor node's getdelegationinfo map, with the block it was read at.
+// The whole map is read (no argument, nothing from the request reaches the node), at most once
+// every 5 s whatever the request rate.
+const { cliCaller, delegationSource, mountDelegation } = require('./delegation')
+mountDelegation(app, delegationSource({ call: cliCaller(execFile, ANCHOR_CLI, ANCHOR_DATADIR) }))
+
 // Competing testnet4 chains near the tip (parent-forks.js): while one exists Sequentia anchors no
 // block past the fork, and a swap with an on-chain BTC leg waits for the anchor. The wallet reads
 // this to say so. Before the /testnet4/api proxy's catch-all page route; cached 30 s.

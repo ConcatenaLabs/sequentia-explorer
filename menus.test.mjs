@@ -19,7 +19,7 @@ const text = (html) => html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<[^
 const ROOT_PATHS = ['/wallet/', '/faucet', '/explorer/', '/emissio/', '/bridge/', '/pools/', '/download/core/']
 const FULL_PATHS = ['/explorer/', '/wallet/', '/pools/', '/dex/', '/faucet', '/emissio/', '/bridge/', '/lending/',
   '/levo/', '/seqpal/', '/seqpal/id', '/liquidity', '/download/']
-const FOOTER = ['https://concatenalabs.com', 'https://sequentia.io']
+const FOOTER = ['https://concatenalabs.com', 'https://sequentia.io', 'https://github.com/ConcatenaLabs', '/docs/']
 
 test('serve-public.js serves the two pages', () => {
   assert.match(serve, /app\.get\('\/', \(req, res\) => res\.type\('html'\)\.send\(ROOT_HTML\)\)/)

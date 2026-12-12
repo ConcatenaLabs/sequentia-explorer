@@ -26,7 +26,7 @@ lives in a separate repo:
 |---|---|
 | [`sequentia-explorer`](https://github.com/ConcatenaLabs/sequentia-explorer) | (this repo) Sequentia block explorer frontend (esplora fork); the indexer lives in sequentia-electrs. |
 | [`sequentia-electrs`](https://github.com/ConcatenaLabs/sequentia-electrs) | The electrs fork: Rust indexer + Esplora REST API for Sequentia and its Bitcoin testnet4 parent chain. |
-| [`Sequentia`](https://github.com/ConcatenaLabs/Sequentia) | The Sequentia node (`sequentiad`, a fork of Elements 23.3.3): consensus, anchoring, proof of stake, open fee market, plus the canonical protocol documentation in `doc/sequentia/`. |
+| [`Sequentia`](https://github.com/ConcatenaLabs/Sequentia) | The Sequentia node (`sequentiad`, a fork of Elements): consensus, anchoring, proof of stake, open fee market, plus the canonical protocol documentation in `doc/sequentia/`. |
 | [`sequentia-registry`](https://github.com/ConcatenaLabs/sequentia-registry) | Sequentia Asset Registry service (asset metadata). |
 
 The frontend talks to the indexer only over the Esplora REST API (same-origin
@@ -46,9 +46,15 @@ details, mempool), plus Sequentia-specific views:
   so you can follow a Sequentia block down to its Bitcoin anchor in one click
   (`esplora/client/src/views/block.js`).
 - **Finality of a block and of a transaction.** The block page and every
-  transaction page say in words whether the block was certified by the
-  staking committee, which means no competing Sequentia block can replace it,
-  and that it is still undone if Bitcoin drops the block it is anchored to
+  transaction page say in words whether the block was certified by a quorum
+  of the staking committee, which makes it final against competing Sequentia
+  blocks on a node that watches Bitcoin once it has stood on the active chain
+  for its observation window with no unresolved competing certificate (the
+  quorum is a strict majority, which honest members cannot give two blocks at
+  one height;
+  [section 12.4 of the committee design](https://github.com/ConcatenaLabs/Sequentia/blob/master/doc/sequentia/proposals/autonomous-committee.md)
+  states what members who deliberately sign twice would need), and that it is
+  still undone if Bitcoin drops the block it is anchored to
   (`esplora/client/src/views/finality.js`, from the indexer's `certification`
   and `bitcoin_anchor` status fields). A block below the committee's quorum
   reads "Not certified", with the signatures it had and needed.

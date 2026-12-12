@@ -69,7 +69,7 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
   const rows = groups.map(([label, keys]) => [label, keys.filter((k) => k !== featured)]).filter(([, keys]) => keys.length)
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sequentia: testnet demo server</title>${noindex ? '\n<meta name="robots" content="noindex">' : ''}
+<title>Sequentia public testnet</title>${noindex ? '\n<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="/explorer/img/icons/SequentiaTestnet-menu-logo.svg">
 <style>
   :root{ --ground:#101317; --panel:#161a20; --raise:#1c2129; --line:#2a3039; --txt:#eef1f4; --dim:#9aa3ad;
@@ -148,6 +148,8 @@ ${keys.map((k) => `      ${tile(DEST[k])}`).join('\n')}
   <footer>
     <span>Built by <a href="https://concatenalabs.com" target="_blank" rel="noopener"><img class="by-logo" src="/explorer/img/icons/concatena-labs.png" alt="Concatena Labs"></a></span>
     <a href="https://sequentia.io" target="_blank" rel="noopener">sequentia.io</a>
+    <a href="https://github.com/ConcatenaLabs" target="_blank" rel="noopener">Source code</a>
+    <a href="/docs/">Tester guide</a>
   </footer>
 </div></body></html>`
 }

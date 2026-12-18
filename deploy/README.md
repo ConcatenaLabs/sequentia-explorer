@@ -34,7 +34,7 @@ https://sequentiatestnet.com behind a Caddy reverse proxy.
    | `SEQ_BRIDGE` | `127.0.0.1:9950` | `/bridge` (Compages bridge UI + API) |
    | `PORT` | `8080` | listen port |
    | `DOWNLOAD_DIR` | `./downloads` | `/download` static mount |
-   | `WALLET_DIR` | `./wallet` | `/wallet` static mount (built SWK web wallet) |
+   | `WALLET_DIR` | `./wallet` | `/wallet` static mount (built SWK web wallet, served with `Cache-Control: no-cache`; no build-time coupling to `sequentia-web-wallet`) |
 
    The proxied services are optional: if one is not running, only its path
    returns errors.
@@ -57,9 +57,10 @@ https://sequentiatestnet.com behind a Caddy reverse proxy.
    (a round by txid or number, its batches and how each stands on the chain),
    `/ark-index/coin/:leaf_id` (a coin, or a board through the operator's
    `board_status`), `/ark-index/find/:q` (whichever of those `q` is) and
-   `/ark-index/tx/:txid` (what a transaction is to the Ark). Every SeqOB relay needs its own mount: an offer is only
-   liftable against the relay holding it, so a relay without a mount shows
-   up in the merged book and fails to lift.
+   `/ark-index/tx/:txid` (what a transaction is to the Ark). Every SeqOB relay
+   needs both its own Express mount and an entry in `SEQOB_RELAYS` for
+   WebSocket upgrades: an offer is only liftable against the relay holding it,
+   so a relay without a mount shows up in the merged book and fails to lift.
    `/faucet` is proxied too (`SEQ_FAUCET`, default `127.0.0.1:9960`), to the
    faucet service of
    [`sequentia-faucet`](https://github.com/ConcatenaLabs/sequentia-faucet).
@@ -88,8 +89,10 @@ https://sequentiatestnet.com behind a Caddy reverse proxy.
    `FEERATES_CLI`/`FEERATES_DATADIRS` (comma-separated; default = the producer
    and broadcast datadirs, which must stay the broadcast targets), and
    `ANCHOR_CLI`/`ANCHOR_DATADIR`; the defaults are the production box's node
-   paths. Without a local node these endpoints fail cleanly and the static
-   site + API proxies still work.
+   paths. Because `serve-public.js` shells out to `sequentia-cli -datadir=...`
+   and inherits cookie auth rather than speaking JSON-RPC directly, no RPC
+   credentials are configured or stored here. Without a local node these
+   endpoints fail cleanly and the static site + API proxies still work.
 4. **Backends**: the two electrs indexers live in the separate
    [`sequentia-electrs`](https://github.com/ConcatenaLabs/sequentia-electrs)
    repo: `run-electrs-supervised.sh` (Sequentia, REST on `:3003`) and
@@ -98,6 +101,9 @@ https://sequentiatestnet.com behind a Caddy reverse proxy.
    the repos. The Sequentia indexer decodes contract spends; it names them by
    the registry's verified templates when `CONTRACT_REGISTRY_URL` gives it the
    registry's base URL, as `concatena-electrs-seq.service` does.
+5. **Pull-only deployment**: in production, the host pulls this repository from
+   GitHub and runs `./build-public.sh` locally. Do not edit source on the server
+   or copy source or built binaries onto it.
 
 ## Release downloads (`/download`)
 

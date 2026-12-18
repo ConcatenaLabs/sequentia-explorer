@@ -1,10 +1,11 @@
 # The unit tests and the frontend build on every pull request and on main. The build runs on
-# Node 18, the Node the testnet server runs serve-public.js and builds the explorers with; it is
-# the check CLAUDE.md asks of every frontend change (`./build-public.sh` must succeed). The unit
-# tests run on Node 22: they import the browser's ES modules from esplora/client/src, which have
-# no package.json "type" to say so, and only Node 22 reads such a file as a module.
+# Node 18, the Node the testnet server runs serve-public.js and builds the explorers with; it
+# verifies that `./build-public.sh` succeeds as required for every frontend change (README.md,
+# "Contributing"). The unit tests run on Node 22: they import the browser's ES modules from
+# esplora/client/src, which have no package.json "type" to say so, and only Node 22 reads such
+# a file as a module.
 #
-# Not run here, by design (CLAUDE.md, "Run and test"):
+# Not run here, by design (README.md, "Contributing"):
 # - SKIPPED (needs a sequentiad, electrs and a browser): contract-labels.regtest.test.mjs,
 #   contract-views.regtest.test.mjs and tx-finality.regtest.test.mjs skip themselves without
 #   the variables that name those binaries.

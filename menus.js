@@ -92,8 +92,8 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
                  font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
   .notice .copy{flex:1 1 280px;font-size:14.5px;line-height:1.45;color:var(--txt)}
   .notice .copy .meta{color:var(--dim)}
-  .notice .cta{flex:none;padding:8px 14px;border-radius:9px;background:var(--gold);color:var(--gold-ink);
-               font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+  .notice .cta{flex:none;padding:8px 14px;border:0;border-radius:9px;background:var(--gold);color:var(--gold-ink);
+               font:inherit;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
   .notice .cta:hover{opacity:.92}
   .row{display:grid;grid-template-columns:205px minmax(0,1fr);gap:12px 24px;padding:18px 0;border-top:1px solid var(--line)}
   .row h2{margin:0;padding-top:13px;font-size:15px;line-height:1.35;font-weight:600;color:var(--dim)}
@@ -152,7 +152,7 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
       <b>Sequentia Core 25.3.0</b> activates on testnet at block <b>265,500</b> (explicit block finality, on-chain stake authorization, and native BTC payment proofs).
       <span class="meta" id="upgrade-eta">Node operators and block producers: update before activation.</span>
     </div>
-    <a class="cta" href="/download/core/">Download v25.3.0</a>
+    <button class="cta" type="button" onclick="location.href='/download/core/'">Download v25.3.0</button>
   </section>
   <main>${featured ? `
     <section class="row start"><h2>Start here</h2><div class="tiles">

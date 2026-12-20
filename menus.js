@@ -86,6 +86,15 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
   .sub{color:var(--dim);margin:0;max-width:62ch}
   .chain{display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:999px;
          color:var(--gold);font-size:13px;white-space:nowrap}
+  .notice{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:0 0 24px;padding:14px 18px;
+          background:rgba(255,198,41,.08);border:1px solid rgba(255,198,41,.45);border-radius:12px}
+  .notice .badge{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--gold);color:var(--gold-ink);
+                 font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  .notice .copy{flex:1 1 280px;font-size:14.5px;line-height:1.45;color:var(--txt)}
+  .notice .copy .meta{color:var(--dim)}
+  .notice .cta{flex:none;padding:8px 14px;border-radius:9px;background:var(--gold);color:var(--gold-ink);
+               font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+  .notice .cta:hover{opacity:.92}
   .row{display:grid;grid-template-columns:205px minmax(0,1fr);gap:12px 24px;padding:18px 0;border-top:1px solid var(--line)}
   .row h2{margin:0;padding-top:13px;font-size:15px;line-height:1.35;font-weight:600;color:var(--dim)}
   .row.start h2{color:var(--gold)}
@@ -137,6 +146,14 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
     </div>
     <span class="chain">Testnet: coins and assets have no value</span>
   </header>
+  <section class="notice" aria-label="Testnet upgrade announcement">
+    <span class="badge" id="upgrade-badge">Testnet upgrade</span>
+    <div class="copy" id="upgrade-copy">
+      <b>Sequentia Core 25.3.0</b> activates on testnet at block <b>265,500</b> (explicit block finality, on-chain stake authorization, and native BTC payment proofs).
+      <span class="meta" id="upgrade-eta">Node operators and block producers: update before activation.</span>
+    </div>
+    <a class="cta" href="/download/core/">Download v25.3.0</a>
+  </section>
   <main>${featured ? `
     <section class="row start"><h2>Start here</h2><div class="tiles">
       ${featuredTile(DEST[featured])}
@@ -151,7 +168,28 @@ ${keys.map((k) => `      ${tile(DEST[k])}`).join('\n')}
     <a href="https://github.com/ConcatenaLabs" target="_blank" rel="noopener">Source code</a>
     <a href="/docs/">Tester guide</a>
   </footer>
-</div></body></html>`
+</div>
+<script>
+(function(){
+  var target = 265500;
+  fetch('/api/blocks/tip/height', { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : null; }).then(function(t){
+    var h = parseInt(t, 10);
+    if (!Number.isFinite(h)) return;
+    var badge = document.getElementById('upgrade-badge');
+    var copy = document.getElementById('upgrade-copy');
+    var eta = document.getElementById('upgrade-eta');
+    if (h >= target) {
+      if (badge) badge.textContent = 'Upgrade active';
+      if (copy) copy.innerHTML = '<b>Sequentia Core 25.3.0</b> is now active on the public testnet (activated at block <b>265,500</b>). <span class="meta">Run v25.3.0 to stay in sync.</span>';
+      return;
+    }
+    var rem = target - h;
+    var hrs = Math.max(1, Math.round(rem / 60));
+    if (eta) eta.textContent = rem.toLocaleString('en-US') + ' blocks to go (~' + hrs + 'h) · Node operators and block producers: update before activation.';
+  }).catch(function(){});
+})();
+</script>
+</body></html>`
 }
 
 // The public front door. To start visitors somewhere else, change `featured`.

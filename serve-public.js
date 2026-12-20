@@ -354,8 +354,13 @@ app.get('/anchor/:hash', (req, res) => {
     if (err) return res.status(502).json({ error: 'anchor unavailable' })
     try {
       const hdr = JSON.parse(stdout)
+      // Header anchorstatus (standing/replaced/undecided) describes this block.
+      // /anchorstatus reports getanchorstatus's separate node health ("ok").
       res.json({ anchorheight: hdr.anchorheight, anchorhash: hdr.anchorhash, height: hdr.height, confirmations: hdr.confirmations,
-                 poscertified: hdr.poscertified, poscountersigs: hdr.poscountersigs, posquorum: hdr.posquorum })
+                 poscertified: hdr.poscertified, poscountersigs: hdr.poscountersigs, posquorum: hdr.posquorum,
+                 posfinal: hdr.posfinal, posstatus: hdr.posstatus, anchorstatus: hdr.anchorstatus,
+                 anchordepth: hdr.anchordepth, proofheight: hdr.proofheight, unresolvedconflict: hdr.unresolvedconflict,
+                 chain_operational: hdr.chain_operational, healthy_chain: hdr.healthy_chain })
     } catch { res.status(502).json({ error: 'anchor parse' }) }
   })
 })

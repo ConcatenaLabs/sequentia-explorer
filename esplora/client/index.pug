@@ -2,6 +2,9 @@ doctype html
 
 - baseTitle = process.env.SITE_TITLE || 'Block Explorer'
 - staticRoot = process.env.STATIC_ROOT || ''
+- baseHref = process.env.BASE_HREF || '/'
+- isSequentiaExplorer = baseHref === '/explorer/' || (baseHref === '/' && !!process.env.IS_ELEMENTS)
+- topbarLogoSrc = baseHref === '/explorer/' ? '/explorer/img/icons/SequentiaTestnet-menu-logo.svg' : staticRoot + 'img/icons/SequentiaTestnet-menu-logo.svg'
 - pageTitle = prerender_title ? `${prerender_title} · ${baseTitle}` : baseTitle
 
 - cssPath = t ? t`style.css` : 'style.css'
@@ -20,7 +23,7 @@ head
   if !noscript && process.env.NOSCRIPT_REDIR
     noscript: meta(http-equiv='refresh', content="0; url='?nojs'")
 
-  base(href=process.env.BASE_HREF || '/')
+  base(href=baseHref)
 
   meta(name='viewport', content='width=device-width, initial-scale=1')
   //- SEQUENTIA: apply the per-browser display prefs before the stylesheet paints (no flash)
@@ -39,6 +42,17 @@ head
   != process.env.HEAD_HTML
 
 body(lang=lang, dir=dir)
+  header.seq-topbar
+    .seq-topbar-in
+      a.seq-topbar-brand(href='/')
+        img(src=topbarLogoSrc, alt='Sequentia', width='32', height='32')
+        span Sequentia
+      nav.seq-topbar-nav(aria-label='Sequentia ecosystem')
+        a.seq-topbar-link(href='/wallet/') Wallet
+        a.seq-topbar-link(href='/dex/') SeqDEX
+        a.seq-topbar-link(href='/pools/') Pools
+        a.seq-topbar-link(href='/explorer/', aria-current=isSequentiaExplorer ? 'page' : false) Explorer
+        a.seq-topbar-link(href='/faucet') Faucet
   #explorer!= prerender_html || ''
 
   if !noscript

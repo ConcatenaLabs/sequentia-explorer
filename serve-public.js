@@ -12,6 +12,7 @@ const express = require('express')
 const { intersectAtMinimum, combineFeeInfo } = require('./feerates')
 const { competingBranches } = require('./parent-forks')
 const { ROOT_HTML, FULL_MENU_HTML } = require('./menus')
+const { faviconRoute } = require('./favicon-route')
 const { pricesRoute } = require('./prices-route')
 const http = require('http')
 const path = require('path')
@@ -606,6 +607,7 @@ app.get('/ark-index/tx/:txid', (req, res) => {
 // are generated once at start-up by menus.js.
 
 app.get('/', (req, res) => res.type('html').send(ROOT_HTML))
+app.get('/favicon.ico', faviconRoute())
 app.get('/secretfullmenu', (req, res) => res.type('html').send(FULL_MENU_HTML))
 // The room-to-receive service's public figures. The page is static and reads them from the LSP's
 // /stats/inbound (behind /lsp/ on the box), so it holds no data of its own.

@@ -2,6 +2,7 @@ import moveDec from 'move-decimal-point'
 import { sat2btc } from 'fmtbtc'
 import { nativeAssetId, nativeAssetLabel } from '../const'
 import { isNativeOut } from '../util'
+import { canonicalRef, refUnitPrice, assetUnitPrice, refOptions as buildRefOptions } from '../lib/prices'
 
 const DEFAULT_ISSUED_PRECISION = 0
     , NATIVE_PRECISION = 8
@@ -126,67 +127,57 @@ export const formatAssetValues = (outValues, assetMap = {}) =>
 // from /prices (per-asset base/USD price); value = amount * price[asset] / price[ref].
 // Display-only: an absent feed or an unpriced asset simply renders no "≈".
 export const REF = (typeof localStorage !== 'undefined' && localStorage.getItem('seqRefCcy')) || 'USD'
+export const activeRef = prices => canonicalRef(REF, prices)
 const priceTickerFor = (asset, assetMap) =>
   (!asset || asset === nativeAssetId) ? 'SEQ'                                   // native tSEQ is priced as SEQ
   : ((assetMap && assetMap[asset] && assetMap[asset][1]) || '').toUpperCase()   // registry ticker
-// SEQUENTIA: the USD price of one unit of a reference denomination. Bitcoin is keyed
-// 'BTC' by the live /prices feed. Returns null when the ref genuinely has no price
-// this refresh.
-const refUnitPrice = (prices, ref) =>
-    ref === 'USD' ? 1
-  : (prices && prices[ref]) || null
-// The denomination we can actually value in: the user's chosen REF when it is priced,
-// otherwise USD. Falling back to USD (instead of blanking every "≈" value) keeps the
-// explorer useful when the picked currency has no price; the suffix flags the fallback
-// so the substituted unit reads as deliberate, not a wrong number (T2).
-const effectiveRef = prices => (refUnitPrice(prices, REF) != null ? REF : 'USD')
+// The denomination we can actually value in: the user's chosen REF (canonicalised)
+// when it is priced, otherwise USD. Falling back to USD (instead of blanking every
+// "≈" value) keeps the explorer useful when the picked currency has no price; the
+// suffix flags the fallback so the substituted unit reads as deliberate.
+const effectiveRef = prices => {
+  const chosen = activeRef(prices)
+  return refUnitPrice(prices, chosen) != null ? chosen : 'USD'
+}
 const refPrecisionOf = (asset, assetMap) =>
   (!asset || asset === nativeAssetId) ? NATIVE_PRECISION
   : ((assetMap && assetMap[asset] && assetMap[asset][3] != null) ? assetMap[asset][3] : DEFAULT_ISSUED_PRECISION)
 const refValueNum = (asset, value, assetMap, prices, eref = effectiveRef(prices)) => {
   if (value == null || !prices) return null
-  const pu = prices[priceTickerFor(asset, assetMap)], pr = refUnitPrice(prices, eref)
+  const pu = assetUnitPrice(prices, priceTickerFor(asset, assetMap)), pr = refUnitPrice(prices, eref)
   if (!(pu > 0) || !(pr > 0)) return null
   return (Number(value) / Math.pow(10, refPrecisionOf(asset, assetMap))) * pu / pr
 }
-const fmtRef = (v, eref = REF) => {
+const fmtRef = (v, eref = REF, chosen = eref) => {
   if (v == null) return ''
   const dp = eref === 'BTC' ? 8 : (Math.abs(v) >= 1 ? 2 : 6)
   // When the chosen reference is unpriced we value in USD rather than blank; mark it so
-  // the different unit is visibly a fallback (T2).
-  const note = eref !== REF ? ` (${REF} unpriced)` : ''
+  // the different unit is visibly a fallback.
+  const note = eref !== chosen ? ` (${chosen} unpriced)` : ''
   return '≈ ' + fmtDec(v, dp) + ' ' + eref + note
 }
 // a muted "≈ X REF" span (inline-styled so it needs no stylesheet), or '' if unpriced.
 const refSpan = str => str ? <span className="ref-value" style={{ opacity: '0.7', fontSize: '0.85em', whiteSpace: 'nowrap' }}>{str}</span> : ''
 // "≈ X REF" for a single (asset, sats) pair.
 export const refValueStr = (asset, value, assetMap, prices) => {
+  const chosen = activeRef(prices)
   const eref = effectiveRef(prices)
-  return fmtRef(refValueNum(asset, value, assetMap, prices, eref), eref)
+  return fmtRef(refValueNum(asset, value, assetMap, prices, eref), eref, chosen)
 }
 export const refValueEl  = (asset, value, assetMap, prices) => refSpan(refValueStr(asset, value, assetMap, prices))
 // "≈ X REF" for the SUM of a list of {asset,value} (mixed assets), or '' if none priced.
 export const refValueOfListStr = (outValues, assetMap, prices) => {
   if (!outValues || !prices) return ''
+  const chosen = activeRef(prices)
   const eref = effectiveRef(prices)
   let sum = 0, any = false
   for (const o of outValues) { const v = refValueNum(o.asset, o.value, assetMap, prices, eref); if (v != null) { sum += v; any = true } }
-  return any ? fmtRef(sum, eref) : ''
+  return any ? fmtRef(sum, eref, chosen) : ''
 }
 export const refValueOfListEl = (outValues, assetMap, prices) => refSpan(refValueOfListStr(outValues, assetMap, prices))
 // reference options for the Settings picker. Canonical order: BTC, USD, SEQ first
-// (always shown), then every other priced asset from the registry, alphabetically.
-// The current selection is kept present even if unpriced.
-export const refOptions = prices => {
-  const head = ['BTC', 'USD', 'SEQ']
-  const rest = new Set()
-  if (prices) for (const k of Object.keys(prices)) {
-    const t = k.toUpperCase()
-    if (!head.includes(t)) rest.add(t)
-  }
-  if (REF && !head.includes(REF)) rest.add(REF)
-  return [...head, ...[...rest].sort()]
-}
+// (always shown), then every other non-aliased priced asset, alphabetically.
+export const refOptions = prices => buildRefOptions(prices, REF)
 
 // SEQUENTIA: per-asset totals of a full tx's EXPLICIT outputs (for the detail view), excluding
 // the fee output and any blinded output. Mirrors the backend's `out_values` (overview), so a tx

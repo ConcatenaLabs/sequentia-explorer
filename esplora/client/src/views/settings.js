@@ -1,5 +1,5 @@
 import layout from './layout'
-import { refOptions, REF } from './util'
+import { refOptions, activeRef } from './util'
 
 // SEQUENTIA Settings page. Local-only display preferences (stored in this browser's
 // localStorage; nothing is sent to the server). The reference-currency picker lives
@@ -25,6 +25,7 @@ const SettingsPage = ({ t, ...S }) => {
   const textsize = lsGet('seqTextSize', 'normal')
   const numfmt   = lsGet('seqNumFmt', 'plain')
   const dateutc  = lsGet('seqDateUTC', '0')
+  const curRef   = activeRef(S.prices)
 
   return layout(
     <div className="container settings-page">
@@ -35,7 +36,7 @@ const SettingsPage = ({ t, ...S }) => {
       <div className="settings-card">
         { row('Show values in',
             'Alongside each amount, the explorer shows an approximate value in this currency.',
-            <select id="set-refccy">{ refOptions(S.prices).map(o => opt(o, o, REF)) }</select>) }
+            <select id="set-refccy">{ refOptions(S.prices).map(o => opt(o, o, curRef)) }</select>) }
 
         { row('Number format',
             'How numbers are grouped and punctuated.',

@@ -25,6 +25,7 @@ import {
 } from './util'
 import l10n, { defaultLang } from './l10n'
 import { contractOutputs } from './lib/contracts'
+import { parsePrices } from './lib/prices'
 import * as views from './views'
 
 const apiBase = (process.env.API_URL || '/api').replace(/\/+$/, '')
@@ -309,11 +310,11 @@ export default function main({ DOM, HTTP, route, storage, scanner: scan$, search
         .startWith({})
 
   // SEQUENTIA: market-data prices ({UPPER_TICKER: base/USD price}) for the user-chosen
-  // reference-currency valuation. Flattened from /prices ({TICKER:{price,...}}); an empty
-  // map on failure so the app still renders (no "≈"). combine() starts it at null.
+  // reference-currency valuation. Parsed from /prices ({TICKER:{price,alias_of,...}})
+  // so aliased tickers remain available for asset valuation while refOptions() omits them.
   , prices$ = !process.env.IS_ELEMENTS ? O.of({}) :
       reply('prices')
-        .map(d => { const m = {}; for (const k in d) { const v = d[k], p = (v && typeof v === 'object') ? v.price : v; if (p > 0) m[k.toUpperCase()] = p } return m })
+        .map(parsePrices)
         .merge(extractErrors(HTTP.select('prices')).mapTo({}))
 
   // Assets List State

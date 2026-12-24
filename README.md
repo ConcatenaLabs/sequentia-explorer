@@ -173,7 +173,7 @@ serves the static build plus, on the same origin:
   links the web wallet, the faucet, the Compages bridge, the explorer, the
   staking pool board and the public download page for Sequentia Core and Ambra
   for Android (`/download/core/`), beneath the shared ecosystem top bar
-  (`Wallet`, `SeqDEX`, `Pools`, `Explorer`, `Faucet`); and the full menu at
+  (`Wallet`, `Pools`, `Explorer`, `Faucet`); and the full menu at
   `/secretfullmenu`,
   linked from nowhere and not indexed, listing every public service on the
   domain by what a visitor wants to do: the web wallet, the faucet, Compages
@@ -277,8 +277,8 @@ script in hex, in its natural byte order, not reversed as Electrum servers take 
 - `serve-public.js` - the production static+proxy server (Express 4).
 - `menus.js` - the front page and the full menu, with their own suite in
   `menus.test.mjs`: every path each page links, the shared ecosystem top bar,
-  the featured destination linked once, and no hidden product named in the
-  front page tiles.
+  the featured destination linked once, and no hidden product named on the
+  front page.
 - `ark-index.js` - the Ark mirror and transaction labels, with their own suite
   in `ark-index.test.mjs` against recorded testnet answers
   (`test/fixtures/ark-live.json`) and covenant board vectors

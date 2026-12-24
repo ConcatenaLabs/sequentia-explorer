@@ -11,8 +11,7 @@
 //
 // The front page is public and names only the public products: the web wallet, the faucet, the
 // explorer, Emissio, the Compages bridge, the staking pools and the public download page (Sequentia
-// Core and Ambra for Android), with the shared ecosystem top bar also linking SeqDEX (/dex/) as a
-// primary ecosystem destination. The
+// Core and Ambra for Android). The
 // full menu lists everything the box serves; nothing links to it, and noindex keeps a search engine
 // from turning an unlinked page into a linked one. The paths themselves never change, since the
 // wallets, the extension and the nodes carry them hardcoded.
@@ -159,7 +158,6 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
   <a class="seq-topbar-brand" href="/"><img src="/explorer/img/icons/SequentiaTestnet-menu-logo.svg" alt="Sequentia" width="32" height="32"><span>Sequentia</span></a>
   <nav class="seq-topbar-nav" aria-label="Sequentia ecosystem">
     <a class="seq-topbar-link" href="/wallet/">Wallet</a>
-    <a class="seq-topbar-link" href="/dex/">SeqDEX</a>
     <a class="seq-topbar-link" href="/pools/">Pools</a>
     <a class="seq-topbar-link" href="/explorer/">Explorer</a>
     <a class="seq-topbar-link" href="/faucet">Faucet</a>

@@ -13,14 +13,12 @@ const serve = readFileSync(new URL('./serve-public.js', import.meta.url), 'utf8'
 
 const hrefs = (html) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).filter((h) => !h.endsWith('.svg'))
 const mainHtml = (html) => (html.match(/<main>[\s\S]*?<\/main>/) || [''])[0]
-const withoutTopbar = (html) => html.replace(/<header class="seq-topbar">[\s\S]*?<\/header>/, '')
 const count = (html, href) => hrefs(html).filter((h) => h === href).length
 const text = (html) => html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<[^>]+>/g, ' ')
 
 // The canonical shared topbar links present on every surface.
 const TOPBAR_NAV = [
   ['/wallet/', 'Wallet'],
-  ['/dex/', 'SeqDEX'],
   ['/pools/', 'Pools'],
   ['/explorer/', 'Explorer'],
   ['/faucet', 'Faucet'],
@@ -71,11 +69,12 @@ test('the featured destination is an argument: moving it keeps every destination
   assert.match(main, /<span class="btn">Open the web wallet<\/span>/)
 })
 
-test('the front page body names no hidden product; the full menu is noindex and the front page is not', () => {
-  const t = text(withoutTopbar(ROOT_HTML))
+test('the front page names no hidden product; the full menu is noindex and the front page is not', () => {
+  const t = text(ROOT_HTML)
   // Ambra for Android is public, on the download page the front page links; the browser extension is not.
   for (const name of ['Ambra browser', 'extension', 'SeqDEX', 'Fulmen', 'SeqLN', 'Pignus', 'Levo', 'SeqPal', 'Seqognito', 'Lightning', 'Arca'])
     assert.ok(!t.includes(name), name)
+  assert.ok(!hrefs(ROOT_HTML).includes('/dex/'), '/dex/ must not be linked on the front page')
   assert.match(t, /Sequentia Core and Ambra/)
   assert.match(FULL_MENU_HTML, /<meta name="robots" content="noindex">/)
   assert.ok(!ROOT_HTML.includes('noindex'))
@@ -91,11 +90,11 @@ test('esplora index.pug includes canonical shared top nav bar outside #explorer'
   assert.match(pug, /img\(src=topbarLogoSrc,\s*alt='Sequentia',\s*width='32',\s*height='32'\)/)
   assert.match(pug, /span Sequentia/)
   assert.match(pug, /nav\.seq-topbar-nav\(aria-label='Sequentia ecosystem'\)/)
+  assert.ok(!pug.includes('/dex/'), 'index.pug must not link to /dex/')
   const links = [...pug.matchAll(/a\.seq-topbar-link\(href='([^']+)'(?:,\s*aria-current=([^)]+))?\)\s+(.+)/g)]
     .map((m) => [m[1], m[3].trim(), m[2] ? m[2].trim() : null])
   assert.deepStrictEqual(links, [
     ['/wallet/', 'Wallet', null],
-    ['/dex/', 'SeqDEX', null],
     ['/pools/', 'Pools', null],
     ['/explorer/', 'Explorer', "isSequentiaExplorer ? 'page' : false"],
     ['/faucet', 'Faucet', null],

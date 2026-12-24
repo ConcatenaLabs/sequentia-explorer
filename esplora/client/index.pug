@@ -39,6 +39,17 @@ head
   != process.env.HEAD_HTML
 
 body(lang=lang, dir=dir)
+  header.seq-topbar
+    .seq-topbar-in
+      a.seq-topbar-brand(href='/')
+        img(src='/explorer/img/icons/SequentiaTestnet-menu-logo.svg', alt='Sequentia', width='32', height='32')
+        span Explorer
+      nav.seq-topbar-nav(aria-label='Sequentia ecosystem')
+        a.seq-topbar-link(href='/wallet/') Wallet
+        a.seq-topbar-link(href='/dex/') SeqDEX
+        a.seq-topbar-link(href='/pools/') Pools
+        a.seq-topbar-link(href='/explorer/', aria-current='page') Explorer
+        a.seq-topbar-link(href='/faucet') Faucet
   #explorer!= prerender_html || ''
 
   if !noscript

@@ -320,3 +320,125 @@ html[data-seq-theme="light"] .asset-list-folded > summary { color: #5a636b; }
 @media (max-width: 600px) { .asset-container .table-title-row { display: none; } }
 /* The Bitcoin anchor's hash under its height: long, so it wraps. */
 .seq-anchor-hash { font-size: .85em; word-break: break-all; margin-top: .2em; }
+
+/* ============================================================================
+   SEQUENTIA shared ecosystem top navigation bar.
+   Sits outside .explorer-container so text-size zoom and light-theme surface
+   flips never distort or invert the dark glass bar.
+   Use overflow-x: clip on body instead of hidden so position: sticky works.
+   ============================================================================ */
+body { overflow-x: clip; }
+
+.seq-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  background: rgba(12, 15, 20, .92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #232a36;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.4;
+  color: #eef1f5;
+  box-sizing: border-box;
+}
+.seq-topbar *,
+.seq-topbar *::before,
+.seq-topbar *::after {
+  box-sizing: border-box;
+}
+.seq-topbar-in {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.seq-topbar a.seq-topbar-brand,
+.seq-topbar a.seq-topbar-brand:link,
+.seq-topbar a.seq-topbar-brand:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #eef1f5;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+  flex-shrink: 0;
+}
+.seq-topbar a.seq-topbar-brand:hover,
+.seq-topbar a.seq-topbar-brand:focus {
+  color: #eef1f5;
+  text-decoration: none;
+}
+.seq-topbar-brand img {
+  width: 32px;
+  height: 32px;
+  display: block;
+  flex-shrink: 0;
+}
+.seq-topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.seq-topbar a.seq-topbar-link,
+.seq-topbar a.seq-topbar-link:link,
+.seq-topbar a.seq-topbar-link:visited {
+  display: inline-flex;
+  align-items: center;
+  color: #9aa4b2;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .14s, color .14s, border-color .14s;
+}
+.seq-topbar a.seq-topbar-link:hover,
+.seq-topbar a.seq-topbar-link:focus {
+  color: #eef1f5;
+  background: #181e28;
+  text-decoration: none;
+}
+.seq-topbar a.seq-topbar-link[aria-current="page"],
+.seq-topbar a.seq-topbar-link[aria-current="page"]:link,
+.seq-topbar a.seq-topbar-link[aria-current="page"]:visited,
+.seq-topbar a.seq-topbar-link[aria-current="page"]:hover,
+.seq-topbar a.seq-topbar-link[aria-current="page"]:focus {
+  color: #f5b301;
+  background: rgba(245, 179, 1, .11);
+  border-color: rgba(245, 179, 1, .35);
+  font-weight: 600;
+}
+.seq-topbar a.seq-topbar-brand:focus-visible,
+.seq-topbar a.seq-topbar-link:focus-visible {
+  outline: 2px solid #f5b301;
+  outline-offset: 2px;
+}
+@media (max-width: 720px) {
+  .seq-topbar-in {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+  .seq-topbar-nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+    scrollbar-width: none;
+  }
+  .seq-topbar-nav::-webkit-scrollbar {
+    display: none;
+  }
+}

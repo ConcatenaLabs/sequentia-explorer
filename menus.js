@@ -79,8 +79,25 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
   body{margin:0;background:var(--ground);color:var(--txt);
        font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   a{color:var(--gold)}
-  .wrap{max-width:1180px;margin:0 auto;padding:44px 32px 48px}
-  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 32px;margin:0 0 30px}
+  .seq-topbar{position:sticky;top:0;z-index:40;width:100%;background:rgba(12,15,20,.92);
+              -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #232a36;
+              font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;color:#eef1f5}
+  .seq-topbar-in{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .seq-topbar a.seq-topbar-brand{display:inline-flex;align-items:center;gap:10px;color:#eef1f5;text-decoration:none;
+                                 font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.15;flex-shrink:0}
+  .seq-topbar a.seq-topbar-brand:hover{color:#eef1f5;text-decoration:none}
+  .seq-topbar-brand img{width:32px;height:32px;display:block;flex-shrink:0}
+  .seq-topbar-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .seq-topbar a.seq-topbar-link{display:inline-flex;align-items:center;color:#9aa4b2;font-size:14px;font-weight:500;
+                                line-height:1.25;padding:6px 11px;border-radius:999px;border:1px solid transparent;
+                                text-decoration:none;white-space:nowrap;transition:background .14s,color .14s,border-color .14s}
+  .seq-topbar a.seq-topbar-link:hover{color:#eef1f5;background:#181e28;text-decoration:none}
+  .seq-topbar a.seq-topbar-link[aria-current="page"]{color:#f5b301;background:rgba(245,179,1,.11);
+                                                     border-color:rgba(245,179,1,.35);font-weight:600}
+  .seq-topbar a.seq-topbar-brand:focus-visible,
+  .seq-topbar a.seq-topbar-link:focus-visible{outline:2px solid #f5b301;outline-offset:2px}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 32px 48px}
+  .wrap > header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 32px;margin:0 0 30px}
   .brand{height:38px;width:auto;display:block}
   h1{font-size:40px;line-height:1.1;margin:22px 0 8px;letter-spacing:-.025em;font-weight:700}
   .sub{color:var(--dim);margin:0;max-width:62ch}
@@ -115,10 +132,15 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
     .row h2{padding-top:0}
     .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
+  @media (max-width:720px){
+    .seq-topbar-in{padding:10px 16px;gap:10px}
+    .seq-topbar-nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;gap:4px;scrollbar-width:none}
+    .seq-topbar-nav::-webkit-scrollbar{display:none}
+  }
   @media (max-width:600px){
     .wrap{padding:28px 16px 36px}
     h1{font-size:32px;margin-top:18px}
-    header{margin-bottom:22px}
+    .wrap > header{margin-bottom:22px}
     .row{padding:16px 0;gap:10px}
     .tiles{grid-template-columns:1fr;gap:10px}
     .tile{padding:13px 14px}
@@ -127,7 +149,16 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
     .btn{flex-basis:100%;text-align:center;margin-left:0}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><div class="wrap">
+</style></head><body><header class="seq-topbar"><div class="seq-topbar-in">
+  <a class="seq-topbar-brand" href="/"><img src="/explorer/img/icons/SequentiaTestnet-menu-logo.svg" alt="Sequentia" width="32" height="32"><span>Sequentia</span></a>
+  <nav class="seq-topbar-nav" aria-label="Sequentia ecosystem">
+    <a class="seq-topbar-link" href="/wallet/">Wallet</a>
+    <a class="seq-topbar-link" href="/dex/">SeqDEX</a>
+    <a class="seq-topbar-link" href="/pools/">Pools</a>
+    <a class="seq-topbar-link" href="/explorer/">Explorer</a>
+    <a class="seq-topbar-link" href="/faucet">Faucet</a>
+  </nav>
+</div></header><div class="wrap">
   <header>
     <div>
       <img class="brand" src="${WORDMARK}" alt="Sequentia" height="38">

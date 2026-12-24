@@ -177,6 +177,25 @@ html[data-seq-theme="light"] .transaction-table-row,
 html[data-seq-theme="light"] .assets-table-row,
 html[data-seq-theme="light"] .pagination-dropdown-options,
 html[data-seq-theme="light"] .usage-bar { background: #f7f8fa; }
+html[data-seq-theme="light"] .transaction-box { background: #ffffff; color: #1a1c1f; border: 1px solid #e3e6ea; }
+html[data-seq-theme="light"] .transaction-box > .ins-and-outs > .vins > div:not(.vin-loading),
+html[data-seq-theme="light"] .transaction-box > .ins-and-outs .vouts > div:not(.vin-loading) { background-color: #f7f8fa; border-color: #e3e6ea; color: #1a1c1f; }
+html[data-seq-theme="light"] .transaction-box > .ins-and-outs > .vins > div:not(.vin-loading) > .vin-body,
+html[data-seq-theme="light"] .transaction-box > .ins-and-outs > .vins > div:not(.vin-loading) .vout-body,
+html[data-seq-theme="light"] .transaction-box > .ins-and-outs .vouts > div:not(.vin-loading) > .vin-body,
+html[data-seq-theme="light"] .transaction-box > .ins-and-outs .vouts > div:not(.vin-loading) .vout-body { background-color: #ffffff; color: #1a1c1f; border-top: 1px solid #e3e6ea; }
+html[data-seq-theme="light"] .transaction-box > .ins-and-outs > .vins > div:not(.vin-loading) > .vin-body > div > div:nth-child(1),
+html[data-seq-theme="light"] .transaction-box > .ins-and-outs > .vins > div:not(.vin-loading) .vout-body > div > div:nth-child(1),
+html[data-seq-theme="light"] .transaction-box > .ins-and-outs .vouts > div:not(.vin-loading) > .vin-body > div > div:nth-child(1),
+html[data-seq-theme="light"] .transaction-box > .ins-and-outs .vouts > div:not(.vin-loading) .vout-body > div > div:nth-child(1) { color: #5a636b; }
+html[data-seq-theme="light"] .unblinded .vout-header,
+html[data-seq-theme="light"] .unblinded .vin-header { background: #eaf7ee; }
+html[data-seq-theme="light"] .vin.active,
+html[data-seq-theme="light"] .vout.active { background: #fff6e0 !important; border-color: #9a6f00 !important; box-shadow: 0 0 0 1px #9a6f00; }
+html[data-seq-theme="light"] .vin.active > .vin-header,
+html[data-seq-theme="light"] .vout.active > .vout-header { background: #fff6e0 !important; }
+html[data-seq-theme="light"] .transaction-box > .footer > div:nth-child(3) { color: #7a5600; }
+html[data-seq-theme="light"] .contract-label { color: #7a5600; }
 html[data-seq-theme="light"] .table-header-icon-container,
 html[data-seq-theme="light"] .blocks-table-card { background: #eef0f3; }
 
@@ -277,6 +296,18 @@ html[data-seq-theme="light"] .navbar-brand { background: var(--seq-dark); }
 .contract-page-link { font-size: 0.85em; margin-left: 0.3em; }
 .vin-body-row.contract-section > div:first-child { font-weight: 600; padding-top: 0.6em; }
 .vin-body-row.contract-value > div:first-child { padding-left: 1em; }
+.vin-body-row.contract-value > div,
+.vin-body-row.contract-section > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* Preserve exact descriptor casing (e.g. FEE_CAP, TIER1_FLOOR, u64) instead of
+   the base stylesheet's uppercase (desktop) and lowercase (<=850px) transforms. */
+.transaction-box > .ins-and-outs > .vins > div:not(.vin-loading) > .vin-body > .vin-body-row.contract-section > div:first-child,
+.transaction-box > .ins-and-outs > .vins > div:not(.vin-loading) > .vin-body > .vin-body-row.contract-value > div:first-child {
+  text-transform: none;
+}
 .contract-page h2 { margin-top: 1.6em; }
 .contract-page .contract-terms > div { display: flex; gap: 1em; padding: 0.25em 0; border-bottom: 1px solid rgba(127,127,127,0.15); }
 .contract-page .contract-terms > div > div:first-child { flex: 0 0 34%; }
@@ -292,6 +323,24 @@ html[data-seq-theme="light"] .navbar-brand { background: var(--seq-dark); }
 @media (max-width: 600px) {
   .contract-kv, .contract-page .contract-terms > div { flex-direction: column; gap: 0.1em; }
   .contract-kv > div:first-child, .contract-page .contract-terms > div > div:first-child { flex: none; }
+}
+@media (max-width: 550px) {
+  .transaction-box { padding: 0 12px; }
+  .transaction-box > .ins-and-outs > .vins > div:not(.vin-loading) > .vin-body,
+  .transaction-box > .ins-and-outs > .vins > div:not(.vin-loading) .vout-body,
+  .transaction-box > .ins-and-outs .vouts > div:not(.vin-loading) > .vin-body,
+  .transaction-box > .ins-and-outs .vouts > div:not(.vin-loading) .vout-body {
+    padding: 18px 14px;
+  }
+  .vin-body-row.contract-value {
+    padding-left: 0.75em;
+    border-left: 2px solid rgba(127, 127, 127, 0.25);
+    gap: 2px;
+  }
+  .transaction-box > .ins-and-outs > .vins > div:not(.vin-loading) > .vin-body > .vin-body-row.contract-value > div:first-child {
+    padding-left: 0;
+    font-weight: 600;
+  }
 }
 .contract-page { padding-top: 1.5em; }
 .contract-page .contract-terms > div > div { text-align: left; }

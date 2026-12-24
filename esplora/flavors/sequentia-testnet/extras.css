@@ -440,7 +440,7 @@ html[data-seq-theme="light"] .seq-topbar {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     padding-top: 8px;
     border-top: 1px solid #232a36;
     overflow-x: auto;
@@ -454,7 +454,7 @@ html[data-seq-theme="light"] .seq-topbar {
   .seq-topbar a.seq-topbar-link:link,
   .seq-topbar a.seq-topbar-link:visited {
     font-size: 13px;
-    padding: 5px 10px;
+    padding: 5px 8px;
   }
   .search-focus-hotkey { display: none; }
   .block-card-header { flex-wrap: wrap; gap: 4px 8px; }

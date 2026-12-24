@@ -138,10 +138,10 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
   @media (max-width:720px){
     html{scroll-padding-top:104px}
     .seq-topbar-in{padding:10px 16px;gap:10px}
-    .seq-topbar-nav{order:3;width:100%;display:flex;align-items:center;gap:4px;padding-top:8px;
+    .seq-topbar-nav{order:3;width:100%;display:flex;align-items:center;gap:3px;padding-top:8px;
                     border-top:1px solid #232a36;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
     .seq-topbar-nav::-webkit-scrollbar{display:none}
-    .seq-topbar a.seq-topbar-link{font-size:13px;padding:5px 10px}
+    .seq-topbar a.seq-topbar-link{font-size:13px;padding:5px 8px}
   }
   @media (max-width:600px){
     .wrap{padding:28px 16px 36px}

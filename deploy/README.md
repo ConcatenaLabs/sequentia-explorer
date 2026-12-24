@@ -33,7 +33,7 @@ https://sequentiatestnet.com behind a Caddy reverse proxy.
    | `SEQ_SEQOB_SUBASBUY` | `127.0.0.1:9966` | `/seqob-subasbuy` (sub-asset BUY relay, HTTP + WebSocket) |
    | `SEQ_BRIDGE` | `127.0.0.1:9950` | `/bridge` (Compages bridge UI + API) |
    | `PORT` | `8080` | listen port |
-   | `DOWNLOAD_DIR` | `./downloads` | `/download` static mount |
+   | `DOWNLOAD_DIR` | `./downloads` | `/download` static mount (download pages live in `sequentia-testnet-ops/downloads/`) |
    | `WALLET_DIR` | `./wallet` | `/wallet` static mount (built SWK web wallet, served with `Cache-Control: no-cache`; no build-time coupling to `sequentia-web-wallet`) |
 
    The proxied services are optional: if one is not running, only its path
@@ -107,12 +107,26 @@ https://sequentiatestnet.com behind a Caddy reverse proxy.
 
 ## Release downloads (`/download`)
 
-`serve-public.js` serves `$DOWNLOAD_DIR` (default `downloads/` in this repo)
-at `/download`. The landing page (`downloads/index.html`) and its images are
-committed; the release artifacts it links (node/wallet tarballs and
-installers, the Fulmen AppImage, the Ambra APK) are **not** committed - drop
-them beside `index.html` at deploy time, or point `DOWNLOAD_DIR` at a
-persistent location such as `/srv/downloads`.
+`serve-public.js` serves `$DOWNLOAD_DIR` (default `./downloads`) at `/download`,
+falling back to the bundled branding images in `downloads/`
+(`sequentia-logo.svg`, `sequentia-mark.png`, `concatena-labs.png`) when
+`$DOWNLOAD_DIR` does not contain them.
+
+The download pages (`/download/` and `/download/core/`) are not tracked in this
+repository; they live in
+[`sequentia-testnet-ops`](https://github.com/ConcatenaLabs/sequentia-testnet-ops)
+under `downloads/` and are installed onto the production host alongside the
+release artifacts by `bin/apply-downloads.sh` (into `/root/sequentia/downloads`
+by default). For a local run, point `DOWNLOAD_DIR` at an ops checkout:
+
+```sh
+DOWNLOAD_DIR=/path/to/sequentia-testnet-ops/downloads node serve-public.js
+```
+
+Release artifacts (node/wallet tarballs and installers, the Fulmen AppImage, the
+Ambra APK) are never committed to either repository; in production, point
+`DOWNLOAD_DIR` at the host's persistent downloads directory (such as
+`/root/sequentia/downloads`).
 
 ## systemd user services (`deploy/systemd/*.service`)
 

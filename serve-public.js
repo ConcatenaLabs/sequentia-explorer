@@ -13,6 +13,7 @@ const { intersectAtMinimum, combineFeeInfo } = require('./feerates')
 const { competingBranches } = require('./parent-forks')
 const { ROOT_HTML, FULL_MENU_HTML } = require('./menus')
 const { faviconRoute } = require('./favicon-route')
+const { downloadRoute, DEFAULT_DOWNLOAD_DIR } = require('./download-route')
 const { pricesRoute } = require('./prices-route')
 const http = require('http')
 const path = require('path')
@@ -41,9 +42,11 @@ const SEQ_SEQOB_SUBASBUY = process.env.SEQ_SEQOB_SUBASBUY || '127.0.0.1:9966'
 // Mount path -> upstream, for both the HTTP proxy and the WS upgrade handler.
 const SEQOB_RELAYS = { '/seqob': SEQ_SEQOB, '/seqob-pln': SEQ_SEQOB_PLN, '/seqob-subas': SEQ_SEQOB_SUBAS, '/seqob-subasbuy': SEQ_SEQOB_SUBASBUY }
 const PORT = process.env.PORT || 8080
-// Optional release-artifact downloads served at /download (Linux tarball,
-// Windows installer, landing page). Defaults to ./downloads next to this file.
-const DOWNLOAD_DIR = process.env.DOWNLOAD_DIR || path.join(__dirname, 'downloads')
+// Optional release-artifact downloads and pages served at /download (the pages
+// live in ConcatenaLabs/sequentia-testnet-ops under downloads/). Defaults to
+// ./downloads next to this file; for a local run, point DOWNLOAD_DIR at a
+// sequentia-testnet-ops/downloads checkout.
+const DOWNLOAD_DIR = process.env.DOWNLOAD_DIR || DEFAULT_DOWNLOAD_DIR
 // The SWK WebAssembly browser wallet served at /wallet (index.html + built
 // pkg/). Defaults to ./wallet next to this file.
 const WALLET_DIR = process.env.WALLET_DIR || path.join(__dirname, 'wallet')
@@ -178,9 +181,9 @@ app.get('/bridge', (req, res, next) => {
 })
 app.use('/bridge', proxyTo(SEQ_BRIDGE))
 
-// Release-artifact downloads + landing page (before the SPA fallback so
+// Release-artifact downloads + landing pages (before the SPA fallback so
 // /download/* is served from DOWNLOAD_DIR, not the esplora index.html).
-app.use('/download', express.static(DOWNLOAD_DIR))
+app.use('/download', downloadRoute(DOWNLOAD_DIR))
 
 // SWK browser wallet (static page + WebAssembly pkg/; express serves .wasm with
 // the application/wasm MIME). Before the SPA fallback so /wallet/* is its own.

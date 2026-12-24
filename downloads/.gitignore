@@ -1,6 +1,10 @@
-# Release artifacts are built outputs (large), not source — don't commit them.
-# Drop the built tarball / installer here at deploy time; the landing page
-# (index.html) links to them by name.
+# The download pages (index.html, core/index.html) live in
+# ConcatenaLabs/sequentia-testnet-ops, and release artifacts are built outputs
+# dropped into DOWNLOAD_DIR at deploy time. Only the shared branding images are
+# tracked here.
+index.html
+core/
+*.bak-apply-*
 *.exe
 *.tar.gz
 *.tar.xz

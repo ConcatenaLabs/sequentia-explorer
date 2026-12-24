@@ -324,9 +324,10 @@ html[data-seq-theme="light"] .asset-list-folded > summary { color: #5a636b; }
 /* ============================================================================
    SEQUENTIA shared ecosystem top navigation bar.
    Sits outside .explorer-container so text-size zoom and light-theme surface
-   flips never distort or invert the dark glass bar.
+   flips never distort or invert the bar.
    Use overflow-x: clip on body instead of hidden so position: sticky works.
    ============================================================================ */
+html { scroll-padding-top: 64px; }
 body { overflow-x: clip; }
 
 .seq-topbar {
@@ -334,14 +335,16 @@ body { overflow-x: clip; }
   top: 0;
   z-index: 40;
   width: 100%;
-  background: rgba(12, 15, 20, .92);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: #0c0f14;
   border-bottom: 1px solid #232a36;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.4;
   color: #eef1f5;
   box-sizing: border-box;
+}
+html[data-seq-theme="light"] .seq-topbar {
+  background: #0c0f14 !important;
+  border-bottom-color: #232a36 !important;
 }
 .seq-topbar *,
 .seq-topbar *::before,
@@ -351,11 +354,12 @@ body { overflow-x: clip; }
 .seq-topbar-in {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 11px 24px;
   display: flex;
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
+  box-sizing: border-box;
 }
 .seq-topbar a.seq-topbar-brand,
 .seq-topbar a.seq-topbar-brand:link,
@@ -367,8 +371,9 @@ body { overflow-x: clip; }
   text-decoration: none;
   font-size: 18px;
   font-weight: 700;
-  letter-spacing: -.01em;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 .seq-topbar a.seq-topbar-brand:hover,
@@ -385,8 +390,7 @@ body { overflow-x: clip; }
 .seq-topbar-nav {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 4px;
 }
 .seq-topbar a.seq-topbar-link,
 .seq-topbar a.seq-topbar-link:link,
@@ -396,8 +400,8 @@ body { overflow-x: clip; }
   color: #9aa4b2;
   font-size: 14px;
   font-weight: 500;
-  line-height: 1.25;
-  padding: 6px 11px;
+  line-height: 1.2;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid transparent;
   text-decoration: none;
@@ -407,7 +411,7 @@ body { overflow-x: clip; }
 .seq-topbar a.seq-topbar-link:hover,
 .seq-topbar a.seq-topbar-link:focus {
   color: #eef1f5;
-  background: #181e28;
+  background: rgba(255, 255, 255, .05);
   text-decoration: none;
 }
 .seq-topbar a.seq-topbar-link[aria-current="page"],
@@ -426,6 +430,7 @@ body { overflow-x: clip; }
   outline-offset: 2px;
 }
 @media (max-width: 720px) {
+  html { scroll-padding-top: 104px; }
   .seq-topbar-in {
     padding: 10px 16px;
     gap: 10px;
@@ -433,12 +438,25 @@ body { overflow-x: clip; }
   .seq-topbar-nav {
     order: 3;
     width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px solid #232a36;
     overflow-x: auto;
     flex-wrap: nowrap;
-    gap: 4px;
     scrollbar-width: none;
   }
   .seq-topbar-nav::-webkit-scrollbar {
     display: none;
   }
+  .seq-topbar a.seq-topbar-link,
+  .seq-topbar a.seq-topbar-link:link,
+  .seq-topbar a.seq-topbar-link:visited {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+  .search-focus-hotkey { display: none; }
+  .block-card-header { flex-wrap: wrap; gap: 4px 8px; }
+  .block-timestamp { white-space: nowrap; flex-shrink: 0; }
 }

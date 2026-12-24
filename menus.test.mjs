@@ -86,17 +86,18 @@ test('esplora index.pug includes canonical shared top nav bar outside #explorer'
   const topbarIdx = pug.indexOf('header.seq-topbar')
   const explorerIdx = pug.indexOf('#explorer')
   assert.ok(topbarIdx !== -1 && explorerIdx !== -1 && topbarIdx < explorerIdx, 'seq-topbar precedes #explorer')
+  assert.match(pug, /isSequentiaExplorer = baseHref === '\/explorer\/' \|\| \(baseHref === '\/' && !!process\.env\.IS_ELEMENTS\)/)
   assert.match(pug, /a\.seq-topbar-brand\(href='\/'\)/)
-  assert.match(pug, /img\(src='\/explorer\/img\/icons\/SequentiaTestnet-menu-logo\.svg',\s*alt='Sequentia',\s*width='32',\s*height='32'\)/)
-  assert.match(pug, /span Explorer/)
+  assert.match(pug, /img\(src=topbarLogoSrc,\s*alt='Sequentia',\s*width='32',\s*height='32'\)/)
+  assert.match(pug, /span Sequentia/)
   assert.match(pug, /nav\.seq-topbar-nav\(aria-label='Sequentia ecosystem'\)/)
-  const links = [...pug.matchAll(/a\.seq-topbar-link\(href='([^']+)'(?:,\s*aria-current='([^']+)')?\)\s+(.+)/g)]
-    .map((m) => [m[1], m[3].trim(), m[2] || null])
+  const links = [...pug.matchAll(/a\.seq-topbar-link\(href='([^']+)'(?:,\s*aria-current=([^)]+))?\)\s+(.+)/g)]
+    .map((m) => [m[1], m[3].trim(), m[2] ? m[2].trim() : null])
   assert.deepStrictEqual(links, [
     ['/wallet/', 'Wallet', null],
     ['/dex/', 'SeqDEX', null],
     ['/pools/', 'Pools', null],
-    ['/explorer/', 'Explorer', 'page'],
+    ['/explorer/', 'Explorer', "isSequentiaExplorer ? 'page' : false"],
     ['/faucet', 'Faucet', null],
   ])
 })

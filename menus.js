@@ -11,7 +11,8 @@
 //
 // The front page is public and names only the public products: the web wallet, the faucet, the
 // explorer, Emissio, the Compages bridge, the staking pools and the public download page (Sequentia
-// Core and Ambra for Android). The
+// Core and Ambra for Android), with the shared ecosystem top bar also linking SeqDEX (/dex/) as a
+// primary ecosystem destination. The
 // full menu lists everything the box serves; nothing links to it, and noindex keeps a search engine
 // from turning an unlinked page into a linked one. The paths themselves never change, since the
 // wallets, the extension and the nodes carry them hardcoded.
@@ -75,23 +76,25 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
   :root{ --ground:#101317; --panel:#161a20; --raise:#1c2129; --line:#2a3039; --txt:#eef1f4; --dim:#9aa3ad;
          --gold:#ffc629; --gold-ink:#1d1600; color-scheme:dark }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
   body{margin:0;background:var(--ground);color:var(--txt);
        font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   a{color:var(--gold)}
-  .seq-topbar{position:sticky;top:0;z-index:40;width:100%;background:rgba(12,15,20,.92);
-              -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #232a36;
-              font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;color:#eef1f5}
-  .seq-topbar-in{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .seq-topbar{position:sticky;top:0;z-index:40;width:100%;background:#0c0f14;border-bottom:1px solid #232a36;
+              font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;color:#eef1f5;
+              box-sizing:border-box}
+  .seq-topbar-in{max-width:1180px;margin:0 auto;padding:11px 24px;display:flex;align-items:center;gap:20px;
+                 flex-wrap:wrap;box-sizing:border-box}
   .seq-topbar a.seq-topbar-brand{display:inline-flex;align-items:center;gap:10px;color:#eef1f5;text-decoration:none;
-                                 font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.15;flex-shrink:0}
+                                 font-size:18px;font-weight:700;letter-spacing:-0.02em;line-height:1;
+                                 white-space:nowrap;flex-shrink:0}
   .seq-topbar a.seq-topbar-brand:hover{color:#eef1f5;text-decoration:none}
   .seq-topbar-brand img{width:32px;height:32px;display:block;flex-shrink:0}
-  .seq-topbar-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .seq-topbar-nav{display:flex;align-items:center;gap:4px}
   .seq-topbar a.seq-topbar-link{display:inline-flex;align-items:center;color:#9aa4b2;font-size:14px;font-weight:500;
-                                line-height:1.25;padding:6px 11px;border-radius:999px;border:1px solid transparent;
+                                line-height:1.2;padding:6px 12px;border-radius:999px;border:1px solid transparent;
                                 text-decoration:none;white-space:nowrap;transition:background .14s,color .14s,border-color .14s}
-  .seq-topbar a.seq-topbar-link:hover{color:#eef1f5;background:#181e28;text-decoration:none}
+  .seq-topbar a.seq-topbar-link:hover{color:#eef1f5;background:rgba(255,255,255,.05);text-decoration:none}
   .seq-topbar a.seq-topbar-link[aria-current="page"]{color:#f5b301;background:rgba(245,179,1,.11);
                                                      border-color:rgba(245,179,1,.35);font-weight:600}
   .seq-topbar a.seq-topbar-brand:focus-visible,
@@ -133,9 +136,12 @@ const menuPage = ({ heading, groups, featured, noindex }) => {
     .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   @media (max-width:720px){
+    html{scroll-padding-top:104px}
     .seq-topbar-in{padding:10px 16px;gap:10px}
-    .seq-topbar-nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;gap:4px;scrollbar-width:none}
+    .seq-topbar-nav{order:3;width:100%;display:flex;align-items:center;gap:4px;padding-top:8px;
+                    border-top:1px solid #232a36;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
     .seq-topbar-nav::-webkit-scrollbar{display:none}
+    .seq-topbar a.seq-topbar-link{font-size:13px;padding:5px 10px}
   }
   @media (max-width:600px){
     .wrap{padding:28px 16px 36px}

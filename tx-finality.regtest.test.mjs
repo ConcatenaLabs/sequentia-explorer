@@ -122,23 +122,23 @@ test('a transaction\'s page and its block\'s page read its finality in the same 
   // A transaction in a certified block.
   const txRows = await rowsOf(`${site}/tx/${E.TX_CERTIFIED}`, 'tx-certified.png')
   assert.deepEqual(txRows, [
-    `FINALITY Certified No competing Sequentia block can replace the block holding this transaction; it is undone only if Bitcoin drops block #${a.height} from its chain.`,
-    `BITCOIN ANCHOR #${a.height} ${deep(a.depth)}`,
+    `FINALITY Certified Final against competing Sequentia blocks on a node watching Bitcoin once the block holding this transaction has stood on the active chain for its observation window (3 s by default) with no unresolved competing certificate. Still undone if Bitcoin drops block #${a.height}. Quorum limits (committee design §12.4)`,
+    `BITCOIN ANCHOR #${a.height} ${deep(a.depth)} ${a.hash}`,
   ])
 
   // Its block's page: the same rows for the block.
   const blockRows = await rowsOf(`${site}/block/${E.BLOCK_CERTIFIED}`, 'block-certified.png')
   assert.deepEqual(blockRows, [
-    `FINALITY Certified No competing Sequentia block can replace this block; it is undone only if Bitcoin drops block #${a.height} from its chain.`,
-    `BITCOIN ANCHOR #${a.height} ${deep(a.depth)}`,
+    `FINALITY Certified Final against competing Sequentia blocks on a node watching Bitcoin once this block has stood on the active chain for its observation window (3 s by default) with no unresolved competing certificate. Still undone if Bitcoin drops block #${a.height}. Quorum limits (committee design §12.4)`,
+    `BITCOIN ANCHOR #${a.height} ${deep(a.depth)} ${a.hash}`,
   ])
 
   // A transaction in a block below the quorum.
   const u = uncert.certification, ua = uncert.bitcoin_anchor
   const uRows = await rowsOf(`${site}/tx/${E.TX_UNCERTIFIED}`, 'tx-not-certified.png')
   assert.deepEqual(uRows, [
-    `FINALITY Not certified ${u.signers} committee signature${u.signers == 1 ? '' : 's'} of the ${u.quorum} needed, so a competing Sequentia block can still replace the block holding this transaction.`,
-    `BITCOIN ANCHOR #${ua.height} ${deep(ua.depth)}`,
+    `FINALITY Not certified ${u.signers} committee signature${u.signers == 1 ? '' : 's'} of the ${u.quorum} needed; replaceable by a competing Sequentia block unless a finalized descendant locks the block holding this transaction in.`,
+    `BITCOIN ANCHOR #${ua.height} ${deep(ua.depth)} ${ua.hash}`,
   ])
   console.log(JSON.stringify({ txRows, blockRows, uRows }, null, 1))
 })

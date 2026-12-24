@@ -193,7 +193,11 @@ serves the static build plus, on the same origin:
   daemon), `/seqob`, `/seqob-pln`, `/seqob-subas` and `/seqob-subasbuy` (one
   mount per SeqOB order-book relay, WebSocket included; see `SEQOB_RELAYS`),
   `/bridge` (Compages bridge)
-- static mounts: `/download` (release artifacts, `DOWNLOAD_DIR`) and `/wallet`
+- static mounts: `/download` (release artifacts and download pages,
+  `DOWNLOAD_DIR`; the pages live in
+  [`sequentia-testnet-ops`](https://github.com/ConcatenaLabs/sequentia-testnet-ops)
+  under `downloads/`, so point `DOWNLOAD_DIR` at an ops checkout's `downloads/`
+  for a local run) and `/wallet`
   (the built SWK web wallet, `WALLET_DIR`, served with `Cache-Control: no-cache`
   so browsers revalidate live deployments; there is no submodule or build-time
   coupling to [`sequentia-web-wallet`](https://github.com/ConcatenaLabs/sequentia-web-wallet))
@@ -286,6 +290,9 @@ script in hex, in its natural byte order, not reversed as Electrum servers take 
   `test/make-ark-board-fixture.mjs`).
 - `chainstatus.js` - the chain-health verdict behind `GET /chainstatus`, with
   its own suite in `chainstatus.test.mjs`.
+- `download-route.js` - the `/download` static mount (`DOWNLOAD_DIR`, falling
+  back to the bundled branding images in `downloads/` and answering `404` on
+  misses), with its own suite in `download-route.test.mjs`.
 - `prices-route.js` - the cached `/prices` route (reads `SEQ_PRICES_PATH` on
   `SEQ_PRICES` and forwards no other path), with its own suite in
   `prices-route.test.mjs`.
@@ -312,10 +319,12 @@ script in hex, in its natural byte order, not reversed as Electrum servers take 
   and its block page, rendered against the electrs of sequentia-electrs'
   regtest proof (`electrs/tests/regtest/tx_finality_reorg.py`), which calls it.
 - `run-sequentia-explorer.sh`, `run-testnet4-explorer.sh` - local dev servers.
-- `downloads/` - a copy of the `/download` page for a local run (built
-  artifacts are dropped in at deploy time and are not committed). The pages
-  the box serves, the full one and the Sequentia Core one at
-  `/download/core/`, are tracked in the `sequentia-testnet-ops` repository.
+- `downloads/` - shared branding images (`sequentia-logo.svg`,
+  `sequentia-mark.png`, `concatena-labs.png`) used by the menus and as a
+  fallback under `/download`. The download pages themselves (`/download/` and
+  `/download/core/`) live in
+  [`sequentia-testnet-ops`](https://github.com/ConcatenaLabs/sequentia-testnet-ops)
+  under `downloads/`; point `DOWNLOAD_DIR` at that checkout for a local run.
 - `deploy/` - production deployment: systemd user units + instructions.
 
 ## Sequentia changes vs upstream Esplora
@@ -362,7 +371,7 @@ Open PRs against `main`. Frontend changes need `./build-public.sh` to succeed.
 Run the automated tests directly with `node --test`:
 
 ```sh
-node --test feerates.test.mjs parent-forks.test.mjs chainstatus.test.mjs contract-labels.test.mjs liquidity-page.test.mjs ark-index.test.mjs menus.test.mjs prices-route.test.mjs delegation.test.mjs
+node --test feerates.test.mjs parent-forks.test.mjs chainstatus.test.mjs contract-labels.test.mjs liquidity-page.test.mjs ark-index.test.mjs menus.test.mjs prices-route.test.mjs delegation.test.mjs download-route.test.mjs
 SEQUENTIA_BIN=... FAUCET_DRIP=... ELECTRS=... REGISTRY_DIR=... SEQC=... CHROME=... \
   node --test contract-labels.regtest.test.mjs
 SEQUENTIA_REPO=... CONTRACTS_DIR=... SEQC=... ELECTRS=... REGISTRY_DIR=... CHROME=... \

@@ -10,6 +10,8 @@ Environment=PORT=8080
 Environment=NODE_PATH=%h/sequentia-explorer/esplora/node_modules
 Environment=SEQ_ELECTRS=127.0.0.1:3003
 Environment=T4_ELECTRS=127.0.0.1:3004
+# Point DOWNLOAD_DIR at a sequentia-testnet-ops/downloads checkout or the host's
+# release downloads directory (e.g. /root/sequentia/downloads) to serve /download/.
 ExecStart=%h/.local/bin/node %h/sequentia-explorer/serve-public.js
 Restart=always
 RestartSec=3

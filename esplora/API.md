@@ -75,9 +75,17 @@ Block objects (`GET /block/:hash`, `GET /blocks`) carry additional fields:
 
 ### Finality on a status
 
-A block the staking committee certified cannot be replaced by any competing
-Sequentia block; it is still undone whenever Bitcoin reorganises away the block
-it is anchored to, however deep. A confirmed transaction status (`GET
+A block certified by a quorum of the staking committee is final against
+competing Sequentia blocks on a node that watches Bitcoin (`-validateanchor`)
+once it has stood on the active chain for its observation window (3 s by
+default) with no unresolved competing certificate at its height (the quorum is
+a strict majority, which honest members cannot give two blocks at one height;
+[section 12.4 of the committee design](https://github.com/ConcatenaLabs/Sequentia/blob/master/doc/sequentia/proposals/autonomous-committee.md)
+states what members who deliberately sign twice would need; a stalled minority
+node can also release its finalized point via `-posreconcile` for a strictly
+higher quorum-certified branch); it is still undone whenever Bitcoin
+reorganises away the block it is anchored to, however deep. A confirmed
+transaction status (`GET
 /tx/:txid/status`, the `status` of every transaction object and of a spend in
 `/tx/:txid/outspend(s)`) and `GET /block/:hash/status` for a block in the best
 chain carry:

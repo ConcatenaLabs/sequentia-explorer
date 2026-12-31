@@ -29,7 +29,7 @@ const TOPBAR_PATHS = ['/', ...TOPBAR_NAV.map(([href]) => href)]
 const ROOT_PATHS = ['/wallet/', '/faucet', '/explorer/', '/emissio/', '/bridge/', '/pools/', '/download/core/']
 const FULL_PATHS = ['/explorer/', '/wallet/', '/pools/', '/dex/', '/faucet', '/emissio/', '/bridge/', '/lending/',
   '/levo/', '/seqpal/', '/seqpal/id', '/liquidity', '/download/']
-const FOOTER = ['https://concatenalabs.com', 'https://sequentia.io', 'https://github.com/ConcatenaLabs', '/docs/']
+const FOOTER = ['https://concatenalabs.com', 'https://sequentia.io', 'https://docs.sequentia.io', 'https://github.com/ConcatenaLabs', '/docs/']
 
 test('serve-public.js serves the two pages', () => {
   assert.match(serve, /app\.get\('\/', \(req, res\) => res\.type\('html'\)\.send\(ROOT_HTML\)\)/)
@@ -76,6 +76,7 @@ test('the front page names no hidden product; the full menu is noindex and the f
     assert.ok(!t.includes(name), name)
   assert.ok(!hrefs(ROOT_HTML).includes('/dex/'), '/dex/ must not be linked on the front page')
   assert.match(t, /Sequentia Core and Ambra/)
+  assert.ok(!DEST.faucet.line.includes('BTC'), 'faucet tile must not promise BTC')
   assert.match(FULL_MENU_HTML, /<meta name="robots" content="noindex">/)
   assert.ok(!ROOT_HTML.includes('noindex'))
 })

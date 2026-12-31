@@ -45,7 +45,7 @@ const ICON = {
 const DEST = {
   wallet: { href: '/wallet/', name: 'Web wallet', icon: 'wallet', button: 'Open the web wallet',
     line: 'Hold, send and trade BTC and every Sequentia asset.' },
-  faucet: { href: '/faucet', name: 'Faucet', icon: 'drop', line: 'Free test BTC and Sequentia assets for any wallet.' },
+  faucet: { href: '/faucet', name: 'Faucet', icon: 'drop', line: 'Free test tSEQ and test assets for any wallet.' },
   bridge: { href: '/bridge/', name: 'Compages', icon: 'bridge', line: 'Bring assets in from Ethereum, Bitcoin and Solana.' },
   explorer: { href: '/explorer/', name: 'Block explorer', icon: 'search', line: 'Look up any block, transaction or asset.' },
   pools: { href: '/pools/', name: 'Staking pools', icon: 'layers', line: 'Compare block producers and pick one to stake with.' },
@@ -183,6 +183,7 @@ ${keys.map((k) => `      ${tile(DEST[k])}`).join('\n')}
   <footer>
     <span>Built by <a href="https://concatenalabs.com" target="_blank" rel="noopener"><img class="by-logo" src="/explorer/img/icons/concatena-labs.png" alt="Concatena Labs"></a></span>
     <a href="https://sequentia.io" target="_blank" rel="noopener">sequentia.io</a>
+    <a href="https://docs.sequentia.io" target="_blank" rel="noopener">Documentation</a>
     <a href="https://github.com/ConcatenaLabs" target="_blank" rel="noopener">Source code</a>
     <a href="/docs/">Tester guide</a>
   </footer>
